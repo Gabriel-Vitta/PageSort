@@ -41,24 +41,26 @@
             label2 = new Label();
             bnt_enviar = new Button();
             label1 = new Label();
+            button1 = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
             // checkBox1
             // 
             checkBox1.AutoSize = true;
-            checkBox1.Location = new Point(265, 99);
+            checkBox1.Location = new Point(244, 103);
             checkBox1.Name = "checkBox1";
-            checkBox1.Size = new Size(83, 19);
+            checkBox1.Size = new Size(96, 19);
             checkBox1.TabIndex = 39;
-            checkBox1.Text = "checkBox1";
+            checkBox1.Text = "Não comecei";
             checkBox1.UseVisualStyleBackColor = true;
             // 
             // pictureBox1
             // 
-            pictureBox1.Location = new Point(360, 163);
+            pictureBox1.Location = new Point(389, 83);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(100, 50);
+            pictureBox1.Size = new Size(276, 288);
+            pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
             pictureBox1.TabIndex = 38;
             pictureBox1.TabStop = false;
             // 
@@ -73,9 +75,9 @@
             // 
             // txt_image
             // 
-            txt_image.Location = new Point(137, 244);
+            txt_image.Location = new Point(389, 46);
             txt_image.Name = "txt_image";
-            txt_image.Size = new Size(100, 23);
+            txt_image.Size = new Size(276, 23);
             txt_image.TabIndex = 36;
             // 
             // txt_desc
@@ -113,7 +115,7 @@
             // 
             label4.AutoSize = true;
             label4.Font = new Font("Segoe UI", 13F);
-            label4.Location = new Point(32, 237);
+            label4.Location = new Point(301, 46);
             label4.Name = "label4";
             label4.Size = new Size(82, 25);
             label4.TabIndex = 31;
@@ -159,11 +161,22 @@
             label1.TabIndex = 27;
             label1.Text = "Nome:";
             // 
+            // button1
+            // 
+            button1.Location = new Point(679, 45);
+            button1.Name = "button1";
+            button1.Size = new Size(75, 23);
+            button1.TabIndex = 40;
+            button1.Text = "button1";
+            button1.UseVisualStyleBackColor = true;
+            button1.Click += button1_Click;
+            // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(button1);
             Controls.Add(checkBox1);
             Controls.Add(pictureBox1);
             Controls.Add(cbox_status);
@@ -200,5 +213,6 @@
         private Label label2;
         private Button bnt_enviar;
         private Label label1;
+        private Button button1;
     }
 }

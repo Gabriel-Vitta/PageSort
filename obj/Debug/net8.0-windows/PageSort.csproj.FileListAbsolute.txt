@@ -32,3 +32,5 @@ C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windo
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.pdb
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.genruntimeconfig.cache
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\ref\PageSort.dll
+C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.sourcelink.json
+C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.Properties.Resources.resources
