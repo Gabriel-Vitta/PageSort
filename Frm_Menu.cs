@@ -37,56 +37,55 @@ namespace PageSort
 
                 foreach (var livro in livros)
                 {
-                    // --- ÍCONE DO STATUS ---
-                    PictureBox icone = new PictureBox();
-                    icone.Size = new Size(32, 32);
-                    icone.SizeMode = PictureBoxSizeMode.Zoom;
-                    icone.Left = x + 34;
-                    icone.Top = y - 40;
+                    // --- LIVRO NA ESTANTE (imagem colorida conforme o status) ---
+                    PictureBox livroEstante = new PictureBox();
+                    livroEstante.Size = new Size(100, 120);
+                    livroEstante.Left = x;
+                    livroEstante.Top = y;
+                    livroEstante.SizeMode = PictureBoxSizeMode.Zoom;
 
-                    string caminhoIcone = ObterIconeStatus(livro.Status);
-                    if (File.Exists(caminhoIcone))
-                        icone.Image = Image.FromFile(caminhoIcone);
+                    string caminhoLivro = ObterImagemLivroPorStatus(livro.Status);
+                    if (File.Exists(caminhoLivro))
+                        livroEstante.Image = Image.FromFile(caminhoLivro);
                     else
-                        icone.BackColor = Color.DarkSlateGray; // cor temporária pra teste
-
-                    // --- CAPA ---
-                    PictureBox capa = new PictureBox();
-                    capa.Size = new Size(100, 120);
-                    capa.Left = x;
-                    capa.Top = y;
-                    capa.SizeMode = PictureBoxSizeMode.Zoom;
-
-                    if (File.Exists(livro.Imagem))
-                        capa.Image = Image.FromFile(livro.Imagem);
-                    else
-                        capa.BackColor = Color.DarkGray; // mostra quadrado se imagem não existir
+                        livroEstante.BackColor = Color.DarkGray;
 
                     // --- NOME ---
                     Label nome = new Label();
                     nome.Text = livro.Nome;
                     nome.Width = 100;
                     nome.TextAlign = ContentAlignment.MiddleCenter;
-                    nome.Top = capa.Bottom + 5;
-                    nome.Left = capa.Left;
+                    nome.Top = livroEstante.Bottom + 5;
+                    nome.Left = livroEstante.Left;
                     nome.ForeColor = Color.White;
 
-                    // --- Adiciona controles na tela ---
-                    this.Controls.Add(icone);
-                    this.Controls.Add(capa);
+                    // --- EVENTO DE CLIQUE (mostra detalhes do livro) ---
+                    livroEstante.Cursor = Cursors.Hand;
+                    livroEstante.Click += (s, ev) =>
+                    {
+                        MessageBox.Show(
+                            $"📘 Título: {livro.Nome}\n" +
+                            $"📄 Página: {livro.Pagina}\n" +
+                            $"🗒️ Status: {livro.Status}\n\n" +
+                            $"{livro.Descricao}",
+                            "Detalhes do Livro"
+                        );
+                    };
+
+                    // Adiciona à tela
+                    this.Controls.Add(livroEstante);
                     this.Controls.Add(nome);
 
-                    Console.WriteLine($"Livro adicionado: {livro.Nome}");
-
+                    // --- POSICIONAMENTO ---
                     contador++;
                     x += espacamento;
-
                     if (contador % porLinha == 0)
                     {
                         x = 60;
                         y += 180;
                     }
                 }
+
             }
             catch (Exception ex)
             {
@@ -94,18 +93,25 @@ namespace PageSort
             }
         }
 
-        private string ObterIconeStatus(string status)
+        // ===== FUNÇÃO QUE RETORNA A IMAGEM COLORIDA DO LIVRO CONFORME STATUS =====
+        private string ObterImagemLivroPorStatus(string status)
         {
+            // Sobe 3 níveis saindo de bin\Debug\net8.0-windows\
+            string pastaProjeto = Directory.GetParent(Application.StartupPath).Parent.Parent.Parent.FullName;
+            string pasta = Path.Combine(pastaProjeto, "img", "livros_estante");
+
             switch (status?.ToLower())
             {
-                case "cancelado": return "img/status_cancelado.png";
-                case "hiato": return "img/status_hiato.png";
-                case "interessado": return "img/status_interessado.png";
-                case "lendo": return "img/status_lendo.png";
-                case "semanais": return "img/status_semanais.png";
-                case "finalizado": return "img/status_finalizado.png";
-                default: return "img/status_default.png";
+                case "cancelado": return Path.Combine(pasta, "status_cancelado.png");
+                case "hiato": return Path.Combine(pasta, "status_hiato.png");
+                case "interessado": return Path.Combine(pasta, "status_interessado.png");
+                case "lendo": return Path.Combine(pasta, "status_lendo.png");
+                case "semanais": return Path.Combine(pasta, "status_semanal.png");
+                case "mensal": return Path.Combine(pasta, "status_mensal.png");
+                case "finalizado": return Path.Combine(pasta, "status_finalizado.png");
+                default: return Path.Combine(pasta, "status_default.png");
             }
         }
+
     }
 }

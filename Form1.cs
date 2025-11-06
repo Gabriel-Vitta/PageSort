@@ -21,30 +21,43 @@ namespace PageSort
 
         private void bnt_enviar_Click(object sender, EventArgs e)
         {
-            // Validação básica
-            if (string.IsNullOrWhiteSpace(txt_nome.Text) || string.IsNullOrWhiteSpace(txt_image.Text))
+            if (string.IsNullOrWhiteSpace(txt_nome.Text))
             {
-                MessageBox.Show("Preencha o nome e selecione uma imagem.");
+                MessageBox.Show("Digite o nome do livro.");
                 return;
             }
 
-            // Cria pasta se não existir
+            if (string.IsNullOrWhiteSpace(txt_image.Text) || !File.Exists(txt_image.Text))
+            {
+                MessageBox.Show("Selecione uma imagem válida.");
+                return;
+            }
+
+            // Cria a pasta de destino dentro do projeto
             string pastaDestino = Path.Combine(Application.StartupPath, "img", "livros");
             Directory.CreateDirectory(pastaDestino);
 
-            // Copia a imagem para a pasta do projeto
+            // Pega o nome do arquivo e cria o novo caminho relativo
             string nomeArquivo = Path.GetFileName(txt_image.Text);
             string caminhoDestino = Path.Combine(pastaDestino, nomeArquivo);
 
-            // Evita sobrescrever imagens existentes
-            if (!File.Exists(caminhoDestino))
-                File.Copy(txt_image.Text, caminhoDestino, false);
+            // Copia a imagem para a pasta do projeto
+            try
+            {
+                if (!File.Exists(caminhoDestino))
+                    File.Copy(txt_image.Text, caminhoDestino, false);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Erro ao copiar imagem: " + ex.Message);
+                return;
+            }
 
-            // Cria o objeto do livro
+            // Cria o livro com o caminho RELATIVO
             Livro livro = new Livro();
             livro.Nome = txt_nome.Text;
             livro.Descricao = txt_desc.Text;
-            livro.Imagem = Path.Combine("img", "livros", nomeArquivo); // salva caminho relativo
+            livro.Imagem = Path.Combine("img", "livros", nomeArquivo); // salva só o relativo!
 
             if (checkBox1.Checked)
             {
@@ -72,14 +85,24 @@ namespace PageSort
             {
                 LivroDAO dao = new LivroDAO();
                 dao.Inserir(livro);
-                MessageBox.Show("Dados inseridos com sucesso!");
+                MessageBox.Show("Livro salvo com sucesso!");
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Erro: {ex.Message}");
+                MessageBox.Show("Erro ao salvar no banco: " + ex.Message);
             }
         }
 
+        private void button1_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                txt_image.Text = openFileDialog.FileName;
+                pictureBox1.Image = Image.FromFile(openFileDialog.FileName);
+            }
+        }
 
         private void button2_Click_1(object sender, EventArgs e)
         {
