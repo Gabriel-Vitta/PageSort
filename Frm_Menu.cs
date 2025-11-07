@@ -1,4 +1,5 @@
-﻿using System;
+﻿// Frm_Menu.cs
+using System;
 using System.Collections.Generic;
 using System.Drawing;
 using System.IO;
@@ -11,21 +12,25 @@ namespace PageSort
         public Frm_Menu()
         {
             InitializeComponent();
-            this.Load += Frm_Menu_Load; // garante que o evento está vinculado
+            this.Load += Frm_Menu_Load;
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.FormClosed += Frm_Menu_FormClosed;
+        }
+
+        private void Frm_Menu_FormClosed(object sender, FormClosedEventArgs e)
+        {
+            Application.Exit(); // encerra o app quando fechar essa tela
         }
 
         private void Frm_Menu_Load(object sender, EventArgs e)
         {
             try
             {
-                // Instancia o DAO e busca os livros
                 LivroDAO dao = new LivroDAO();
                 List<Livro> livros = dao.ListarTodos();
 
-                // Mostra quantos livros foram carregados
                 MessageBox.Show($"Foram carregados {livros.Count} livros do banco.");
 
-                // Se não houver livros, sai
                 if (livros.Count == 0)
                     return;
 
@@ -37,46 +42,42 @@ namespace PageSort
 
                 foreach (var livro in livros)
                 {
-                    // --- LIVRO NA ESTANTE (imagem colorida conforme o status) ---
-                    PictureBox livroEstante = new PictureBox();
-                    livroEstante.Size = new Size(100, 120);
-                    livroEstante.Left = x;
-                    livroEstante.Top = y;
-                    livroEstante.SizeMode = PictureBoxSizeMode.Zoom;
+                    PictureBox livroEstante = new PictureBox
+                    {
+                        Size = new Size(100, 120),
+                        Left = x,
+                        Top = y,
+                        SizeMode = PictureBoxSizeMode.Zoom,
+                        Cursor = Cursors.Hand
+                    };
 
                     string caminhoLivro = ObterImagemLivroPorStatus(livro.Status);
+                    if (!File.Exists(caminhoLivro))
+                        MessageBox.Show($"Imagem não encontrada: {caminhoLivro}");
+
                     if (File.Exists(caminhoLivro))
                         livroEstante.Image = Image.FromFile(caminhoLivro);
                     else
                         livroEstante.BackColor = Color.DarkGray;
 
-                    // --- NOME ---
-                    Label nome = new Label();
-                    nome.Text = livro.Nome;
-                    nome.Width = 100;
-                    nome.TextAlign = ContentAlignment.MiddleCenter;
-                    nome.Top = livroEstante.Bottom + 5;
-                    nome.Left = livroEstante.Left;
-                    nome.ForeColor = Color.White;
-
-                    // --- EVENTO DE CLIQUE (mostra detalhes do livro) ---
-                    livroEstante.Cursor = Cursors.Hand;
-                    livroEstante.Click += (s, ev) =>
+                    Label nome = new Label
                     {
-                        MessageBox.Show(
-                            $"📘 Título: {livro.Nome}\n" +
-                            $"📄 Página: {livro.Pagina}\n" +
-                            $"🗒️ Status: {livro.Status}\n\n" +
-                            $"{livro.Descricao}",
-                            "Detalhes do Livro"
-                        );
+                        Text = livro.Nome,
+                        Width = 100,
+                        TextAlign = ContentAlignment.MiddleCenter,
+                        Top = livroEstante.Bottom + 5,
+                        Left = livroEstante.Left,
+                        ForeColor = Color.White
                     };
 
-                    // Adiciona à tela
+                    // Aqui usamos Tag para guardar o objeto Livro para uso no clique
+                    livroEstante.Tag = livro;
+
+                    livroEstante.Click += LivroEstante_Click;
+
                     this.Controls.Add(livroEstante);
                     this.Controls.Add(nome);
 
-                    // --- POSICIONAMENTO ---
                     contador++;
                     x += espacamento;
                     if (contador % porLinha == 0)
@@ -85,7 +86,6 @@ namespace PageSort
                         y += 180;
                     }
                 }
-
             }
             catch (Exception ex)
             {
@@ -93,10 +93,18 @@ namespace PageSort
             }
         }
 
-        // ===== FUNÇÃO QUE RETORNA A IMAGEM COLORIDA DO LIVRO CONFORME STATUS =====
+        private void LivroEstante_Click(object sender, EventArgs e)
+        {
+            if (sender is PictureBox pic && pic.Tag is Livro livro)
+            {
+                Frm_livro detalhes = new Frm_livro(livro);
+                detalhes.ShowDialog();
+            }
+        }
+
         private string ObterImagemLivroPorStatus(string status)
         {
-            // Sobe 3 níveis saindo de bin\Debug\net8.0-windows\
+            // sobe até a pasta do projeto (se necessário)
             string pastaProjeto = Directory.GetParent(Application.StartupPath).Parent.Parent.Parent.FullName;
             string pasta = Path.Combine(pastaProjeto, "img", "livros_estante");
 
@@ -106,12 +114,12 @@ namespace PageSort
                 case "hiato": return Path.Combine(pasta, "status_hiato.png");
                 case "interessado": return Path.Combine(pasta, "status_interessado.png");
                 case "lendo": return Path.Combine(pasta, "status_lendo.png");
-                case "semanais": return Path.Combine(pasta, "status_semanal.png");
+                case "semanais":
+                case "semanal": return Path.Combine(pasta, "status_semanal.png");
                 case "mensal": return Path.Combine(pasta, "status_mensal.png");
                 case "finalizado": return Path.Combine(pasta, "status_finalizado.png");
                 default: return Path.Combine(pasta, "status_default.png");
             }
         }
-
     }
 }
