@@ -35,6 +35,8 @@
             lbl_nota = new Label();
             lbl_status = new Label();
             pictureBox1 = new PictureBox();
+            button2 = new Button();
+            button3 = new Button();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             SuspendLayout();
             // 
@@ -51,7 +53,7 @@
             // lbl_nome
             // 
             lbl_nome.AutoSize = true;
-            lbl_nome.Location = new Point(166, 63);
+            lbl_nome.Location = new Point(63, 55);
             lbl_nome.Name = "lbl_nome";
             lbl_nome.Size = new Size(38, 15);
             lbl_nome.TabIndex = 1;
@@ -60,7 +62,7 @@
             // lbl_pagina
             // 
             lbl_pagina.AutoSize = true;
-            lbl_pagina.Location = new Point(166, 95);
+            lbl_pagina.Location = new Point(63, 87);
             lbl_pagina.Name = "lbl_pagina";
             lbl_pagina.Size = new Size(38, 15);
             lbl_pagina.TabIndex = 2;
@@ -69,7 +71,7 @@
             // lbl_descricao
             // 
             lbl_descricao.AutoSize = true;
-            lbl_descricao.Location = new Point(166, 130);
+            lbl_descricao.Location = new Point(63, 122);
             lbl_descricao.Name = "lbl_descricao";
             lbl_descricao.Size = new Size(38, 15);
             lbl_descricao.TabIndex = 3;
@@ -78,7 +80,7 @@
             // lbl_nota
             // 
             lbl_nota.AutoSize = true;
-            lbl_nota.Location = new Point(166, 167);
+            lbl_nota.Location = new Point(63, 159);
             lbl_nota.Name = "lbl_nota";
             lbl_nota.Size = new Size(38, 15);
             lbl_nota.TabIndex = 4;
@@ -87,7 +89,7 @@
             // lbl_status
             // 
             lbl_status.AutoSize = true;
-            lbl_status.Location = new Point(166, 200);
+            lbl_status.Location = new Point(63, 192);
             lbl_status.Name = "lbl_status";
             lbl_status.Size = new Size(38, 15);
             lbl_status.TabIndex = 5;
@@ -95,17 +97,39 @@
             // 
             // pictureBox1
             // 
-            pictureBox1.Location = new Point(329, 72);
+            pictureBox1.Location = new Point(154, 55);
             pictureBox1.Name = "pictureBox1";
             pictureBox1.Size = new Size(380, 314);
             pictureBox1.TabIndex = 6;
             pictureBox1.TabStop = false;
+            // 
+            // button2
+            // 
+            button2.Location = new Point(603, 48);
+            button2.Name = "button2";
+            button2.Size = new Size(75, 23);
+            button2.TabIndex = 7;
+            button2.Text = "button2";
+            button2.UseVisualStyleBackColor = true;
+            button2.Click += button2_Click;
+            // 
+            // button3
+            // 
+            button3.Location = new Point(603, 168);
+            button3.Name = "button3";
+            button3.Size = new Size(75, 23);
+            button3.TabIndex = 8;
+            button3.Text = "button3";
+            button3.UseVisualStyleBackColor = true;
+            button3.Click += button3_Click;
             // 
             // Frm_livro
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
             ClientSize = new Size(800, 450);
+            Controls.Add(button3);
+            Controls.Add(button2);
             Controls.Add(pictureBox1);
             Controls.Add(lbl_status);
             Controls.Add(lbl_nota);
@@ -129,5 +153,7 @@
         private Label lbl_nota;
         private Label lbl_status;
         private PictureBox pictureBox1;
+        private Button button2;
+        private Button button3;
     }
 }

@@ -59,5 +59,15 @@ namespace PageSort
             // O que este botão deve fazer? Voltar?
             this.Close(); // Por enquanto, ele apenas fecha a tela de detalhes
         }
+
+        private void button2_Click(object sender, EventArgs e)
+        {
+
+        }
+
+        private void button3_Click(object sender, EventArgs e)
+        {
+
+        }
     }
 }

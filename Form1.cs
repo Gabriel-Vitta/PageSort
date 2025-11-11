@@ -168,6 +168,7 @@ namespace PageSort
 // ===== Classe Livro =====
 public class Livro
     {
+        public int Id { get; set; }
         public string Nome { get; set; }
         public int Pagina { get; set; }
         public string Descricao { get; set; }
@@ -212,6 +213,7 @@ public class Livro
                     {
                         Livro l = new Livro()
                         {
+                            Id = reader.GetInt32("Id"),
                             Nome = reader.GetString("Nome"),
                             Pagina = reader.GetInt32("Pagina"),
                             Descricao = reader.GetString("Descricao"),
@@ -224,6 +226,42 @@ public class Livro
             }
             return lista;
         }
+
+    public void Excluir(int id)
+    {
+        using (MySqlConnection con = new MySqlConnection(_conexao))
+        {
+            con.Open();
+            string sql = "DELETE FROM livros WHERE Id = @Id";
+            using (MySqlCommand cmd = new MySqlCommand(sql, con))
+            {
+                cmd.Parameters.AddWithValue("@Id", id);
+                cmd.ExecuteNonQuery();
+            }
+        }
     }
+
+    public void Atualizar(Livro livro)
+    {
+        using (MySqlConnection con = new MySqlConnection(_conexao))
+        {
+            con.Open();
+            string sql = "UPDATE livros SET Nome = @Nome, Pagina = @Pagina, " +
+                         "Descricao = @Descricao, Imagem = @Imagem, Status = @Status " +
+                         "WHERE Id = @Id";
+
+            using (MySqlCommand cmd = new MySqlCommand(sql, con))
+            {
+                cmd.Parameters.AddWithValue("@Nome", livro.Nome);
+                cmd.Parameters.AddWithValue("@Pagina", livro.Pagina);
+                cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
+                cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
+                cmd.Parameters.AddWithValue("@Status", livro.Status);
+                cmd.Parameters.AddWithValue("@Id", livro.Id);
+                cmd.ExecuteNonQuery();
+            }
+        }
+    }
+}
 
 
