@@ -11,10 +11,12 @@ namespace PageSort
 {
     public partial class Form1 : Form
     {
-        public Form1()
+        private Frm_Menu menu;
+        public Form1(Frm_Menu menu_abriu)
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
+            this.menu = menu_abriu;
         }
 
 
@@ -101,6 +103,9 @@ namespace PageSort
                 LivroDAO dao = new LivroDAO();
                 dao.Inserir(livro);
                 MessageBox.Show("Livro salvo com sucesso!");
+                this.DialogResult = DialogResult.OK;
+
+                this.Close();
             }
             catch (Exception ex)
             {
@@ -121,7 +126,6 @@ namespace PageSort
 
         private void button2_Click_1(object sender, EventArgs e)
         {
-            Frm_Menu menu = new Frm_Menu();
             menu.Show();
             this.Hide();
         }

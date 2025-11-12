@@ -37,7 +37,7 @@ namespace PageSort
         // ==========================================================
         private void PicAdicionar_Click(object sender, EventArgs e)
         {
-            Form1 telaCadastro = new Form1();
+            Form1 telaCadastro = new Form1(this);
 
             this.Hide(); // Esconde o menu
             telaCadastro.ShowDialog(); // Mostra o cadastro e ESPERA ele fechar
@@ -46,17 +46,7 @@ namespace PageSort
             RecarregarEstante(); // RECARREGA a estante para mostrar o novo livro
         }
 
-        private void PicAdicionar_Paint(object sender, PaintEventArgs e)
-        {
-            Graphics g = e.Graphics;
-            int largura = (sender as PictureBox).Width;
-            int altura = (sender as PictureBox).Height;
-            using (Pen caneta = new Pen(Color.White, 5))
-            {
-                g.DrawLine(caneta, largura / 4, altura / 2, largura * 3 / 4, altura / 2);
-                g.DrawLine(caneta, largura / 2, altura / 4, largura / 2, altura * 3 / 4);
-            }
-        }
+
 
         // ==========================================================
         //  3. CORREÇÃO AQUI
@@ -72,11 +62,19 @@ namespace PageSort
 
             Frm_livro telaDetalhes = new Frm_livro(livroClicado);
 
-            // Mostra a tela de detalhes e ESPERA ela fechar
-            telaDetalhes.ShowDialog();
+            // 1. Capture o "resultado" da tela quando ela fechar
+            DialogResult resultado = telaDetalhes.ShowDialog();
 
-            // RECARREGA a estante para mostrar mudanças (caso edite ou apague)
-            RecarregarEstante();
+            // 2. SÓ RECARREGUE SE O RESULTADO FOR 'OK'
+            //    (ou seja, se "Salvar" ou "Excluir" foi clicado)
+            if (resultado == DialogResult.OK)
+            {
+                // O processo lento só acontece agora, quando necessário
+                RecarregarEstante();
+            }
+
+            // Se o usuário só fechou a tela (Cancel), 
+            // nada acontece e a volta é instantânea.
         }
 
 
@@ -84,114 +82,154 @@ namespace PageSort
         //  4. ESTE É O SEU MÉTODO CORRETO
         //  Ele agora será chamado (note que seu 'Frm_Menu_Load' antigo foi removido)
         // ==========================================================
-        private void RecarregarEstante()
+
+        private Image CarregarImagemSemTravar(string caminho)
         {
-            // --- INÍCIO DA LIMPEZA ---
-            foreach (Control ctrl in this.Controls.OfType<PictureBox>().ToList())
+            if (!File.Exists(caminho))
             {
-                if (ctrl.Name != "picAdicionar")
-                {
-                    this.Controls.Remove(ctrl);
-                    Control lbl = this.Controls.Find(ctrl.Name + "_label", false).FirstOrDefault();
-                    if (lbl != null)
-                    {
-                        this.Controls.Remove(lbl);
-                    }
-                    ctrl.Dispose();
-                }
+                return null;
             }
-            Control picAdd = this.Controls.Find("picAdicionar", false).FirstOrDefault();
-            if (picAdd != null)
+
+            // Lê todos os bytes do arquivo de uma vez
+            byte[] bytes = File.ReadAllBytes(caminho);
+
+            // Cria um 'MemoryStream' (um arquivo em memória)
+            using (MemoryStream ms = new MemoryStream(bytes))
             {
-                this.Controls.Remove(picAdd);
-                picAdd.Dispose();
-            }
-            // --- FIM DA LIMPEZA ---
-
-
-            // --- INÍCIO DO CÓDIGO DE DESENHAR (COM O 'FLOAT' CORRIGIDO) ---
-            try
-            {
-                LivroDAO dao = new LivroDAO();
-                List<Livro> livros = dao.ListarTodos();
-
-                int x = 60;
-                int y = 80;
-                int espacamento = 140;
-                int porLinha = 5;
-                int contador = 0;
-
-                foreach (var livro in livros)
-                {
-                    PictureBox livroEstante = new PictureBox
-                    {
-                        Size = new Size(100, 120),  // <--- Correção do Float
-                        Left = x,                   // <--- Correção do Float
-                        Top = y,                    // <--- Correção do Float
-                        SizeMode = PictureBoxSizeMode.Zoom,
-                        BackColor = Color.Transparent,
-                        Cursor = Cursors.Hand,
-                        Name = "livro_" + livro.Id
-                    };
-
-                    string caminhoImagemStatus = ObterImagemLivroPorStatus(livro.Status);
-                    if (File.Exists(caminhoImagemStatus))
-                    {
-                        livroEstante.Image = Image.FromFile(caminhoImagemStatus);
-                    }
-                    else
-                    {
-                        livroEstante.BackColor = Color.DarkGray;
-                    }
-
-                    Label nome = new Label
-                    {
-                        Text = livro.Nome,
-                        Width = 100,
-                        TextAlign = ContentAlignment.MiddleCenter,
-                        Top = livroEstante.Bottom + 5, // <--- Correção do Float
-                        Left = livroEstante.Left,      // <--- Correção do Float
-                        ForeColor = Color.White,
-                        BackColor = Color.Transparent,
-                        Name = livroEstante.Name + "_label"
-                    };
-
-                    livroEstante.Tag = livro;
-                    livroEstante.Click += LivroEstante_Click;
-
-                    this.Controls.Add(livroEstante);
-                    this.Controls.Add(nome);
-
-                    contador++;
-                    x += espacamento;
-                    if (contador % porLinha == 0)
-                    {
-                        x = 60;
-                        y += 180;
-                    }
-                }
-
-                // --- Desenha o botão "+" no final ---
-                PictureBox picAdicionar = new PictureBox
-                {
-                    Size = new Size(100, 120),
-                    Left = x,
-                    Top = y,
-                    Cursor = Cursors.Hand,
-                    BackColor = Color.FromArgb(50, 50, 50),
-                    BorderStyle = BorderStyle.FixedSingle,
-                    Name = "picAdicionar"
-                };
-                picAdicionar.Click += new EventHandler(this.PicAdicionar_Click);
-                picAdicionar.Paint += new PaintEventHandler(this.PicAdicionar_Paint);
-                this.Controls.Add(picAdicionar);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Erro ao carregar livros: {ex.Message}");
+                // Cria a imagem a partir da memória
+                // Isso é mais rápido e não trava o arquivo original no disco.
+                return Image.FromStream(ms);
             }
         }
+        private void RecarregarEstante()
+        {
+            // 1. "CONGELA" O PAINEL E PARA O REDESENHO
+            panel_estante.SuspendLayout();
 
+            // Usamos 'finally' para garantir que o painel será 'descongelado'
+            try
+            {
+                // --- INÍCIO DA LIMPEZA ---
+                foreach (Control ctrl in panel_estante.Controls.OfType<PictureBox>().ToList())
+                {
+                    if (ctrl.Name != "picAdicionar")
+                    {
+                        panel_estante.Controls.Remove(ctrl);
+                        Control lbl = panel_estante.Controls.Find(ctrl.Name + "_label", false).FirstOrDefault();
+                        if (lbl != null)
+                        {
+                            panel_estante.Controls.Remove(lbl);
+                        }
+                        ctrl.Dispose();
+                    }
+                }
+                Control picAdd = panel_estante.Controls.Find("picAdicionar", false).FirstOrDefault();
+                if (picAdd != null)
+                {
+                    panel_estante.Controls.Remove(picAdd);
+                    picAdd.Dispose();
+                }
+                // --- FIM DA LIMPEZA ---
+
+
+                // --- INÍCIO DO CÓDIGO DE DESENHAR (COM O 'FLOAT' CORRIGIDO) ---
+                try
+                {
+                    LivroDAO dao = new LivroDAO();
+                    List<Livro> livros = dao.ListarTodos();
+
+                    int x = 60;
+                    int y = 80;
+                    int espacamento = 80;
+                    int porLinha = 10;
+                    int contador = 0;
+
+                    foreach (var livro in livros)
+                    {
+                        string caminhoImagemStatus = ObterImagemLivroPorStatus(livro.Status);
+                        PictureBox livroEstante = new PictureBox
+                        {
+                            Size = new Size(100, 120),
+                            Left = x,
+                            Top = y,
+                            SizeMode = PictureBoxSizeMode.Zoom,
+                            BackColor = Color.Transparent,
+                            Cursor = Cursors.Hand,
+                            Name = "livro_" + livro.Id,
+                        };
+
+
+                        Image imgCapa = CarregarImagemSemTravar(caminhoImagemStatus);
+                        if (imgCapa != null)
+                        {
+                            livroEstante.Image = imgCapa;
+                        }
+                        else
+                        {
+                            // Plano B: se a imagem não for encontrada
+                            livroEstante.BackColor = Color.DarkGray;
+                        }
+
+                        Label nome = new Label
+                        {
+                            Text = livro.Nome,
+                            Width = 100,
+                            TextAlign = ContentAlignment.MiddleCenter,
+                            Top = livroEstante.Bottom + 5, // <--- Correção do Float
+                            Left = livroEstante.Left,      // <--- Correção do Float
+                            ForeColor = Color.White,
+                            BackColor = Color.Transparent,
+                            Name = livroEstante.Name + "_label"
+                        };
+
+                        livroEstante.Tag = livro;
+                        livroEstante.Click += LivroEstante_Click;
+
+
+                        panel_estante.Controls.Add(livroEstante);
+                        panel_estante.Controls.Add(nome);
+
+                        contador++;
+                        x += espacamento;
+                        if (contador % porLinha == 0)
+                        {
+                            x = 60;
+                            y += 220;
+                        }
+                    }
+
+                    // --- Desenha o botão "+" no final ---
+                    PictureBox picAdicionar = new PictureBox
+                    {
+                        Size = new Size(100, 120),
+                        Left = x,
+                        Top = y,
+                        Cursor = Cursors.Hand,
+                        Name = "picAdicionar",
+
+                        // --- ADICIONE AS MUDANÇAS AQUI ---
+                        Image = Properties.Resources.adicionar, // <-- O NOME DO SEU RECURSO
+                        SizeMode = PictureBoxSizeMode.Zoom,
+                        BackColor = Color.Transparent,
+                        BorderStyle = BorderStyle.None
+                    };
+                    picAdicionar.Click += new EventHandler(this.PicAdicionar_Click);
+                    panel_estante.Controls.Add(picAdicionar);
+                }
+
+
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Erro ao carregar livros: {ex.Message}");
+                }
+
+            }
+            finally
+            {
+                // 2. "DESCONGELA" O PAINEL E DESENHA TUDO DE UMA VEZ
+                panel_estante.ResumeLayout();
+            }
+        }
 
         private string ObterImagemLivroPorStatus(string status)
         {

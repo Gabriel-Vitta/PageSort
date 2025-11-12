@@ -29,7 +29,18 @@
         private void InitializeComponent()
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Frm_Menu));
+            panel_estante = new DoubleBufferedPanel();
             SuspendLayout();
+            // 
+            // panel_estante
+            // 
+            panel_estante.AutoScroll = true;
+            panel_estante.BackColor = Color.Transparent;
+            panel_estante.Dock = DockStyle.Fill;
+            panel_estante.Location = new Point(0, 0);
+            panel_estante.Name = "panel_estante";
+            panel_estante.Size = new Size(914, 651);
+            panel_estante.TabIndex = 0;
             // 
             // Frm_Menu
             // 
@@ -38,6 +49,7 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(914, 651);
+            Controls.Add(panel_estante);
             DoubleBuffered = true;
             Name = "Frm_Menu";
             Text = "Frm_Menu";
@@ -45,5 +57,7 @@
         }
 
         #endregion
+
+        private DoubleBufferedPanel panel_estante;
     }
 }
