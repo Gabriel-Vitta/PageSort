@@ -14,7 +14,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PageSort")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+44cab9d7c0bdb8d7555a909425f2bc004e6c79bd")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+6aabae27f58564838177ac0841ef0ac1c2960792")]
 [assembly: System.Reflection.AssemblyProductAttribute("PageSort")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PageSort")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

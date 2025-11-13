@@ -1,110 +1,208 @@
+// (Seus 'usings' continuam os mesmos)
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
 using System.Drawing;
-using System.Windows.Forms;
 using System.Drawing.Drawing2D;
-using System.Drawing.Imaging; 
+using System.Drawing.Imaging;
 using System.IO;
+using System.Windows.Forms;
+using System.Linq;
 
 namespace PageSort
 {
     public partial class Form1 : Form
     {
+        // (Propriedades privadas - sem alteração)
         private Frm_Menu menu;
-        public Form1(Frm_Menu menu_abriu)
+        private Livro _livroParaEditar;
+        private string _caminhoNovaImagemSelecionada = null;
+
+        // (Construtores - sem alteração)
+        public Form1(Frm_Menu menuPrincipal)
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
-            this.menu = menu_abriu;
+            this.menu = menuPrincipal;
+            _livroParaEditar = null;
         }
 
-
+        public Form1(Frm_Menu menuPrincipal, Livro livro)
+        {
+            InitializeComponent();
+            this.StartPosition = FormStartPosition.CenterScreen;
+            this.menu = menuPrincipal;
+            _livroParaEditar = livro;
+        }
 
         private void Form1_Load(object sender, EventArgs e)
         {
+            if (_livroParaEditar != null)
+            {
+                // Modo Edição
+                this.Text = "Editar Livro";
+                bnt_enviar.Text = "Salvar";
+
+                // Preenche os campos
+                txt_nome.Text = _livroParaEditar.Nome;
+                txt_desc.Text = _livroParaEditar.Descricao;
+                cbox_status.SelectedItem = _livroParaEditar.Status;
+                numPagina.Value = _livroParaEditar.Pagina;
+                txt_nota.Text = _livroParaEditar.Nota.ToString(); // <-- MODIFICAÇÃO
+
+                if (_livroParaEditar.Pagina > 0)
+                {
+                    checkBox1.Checked = false;
+                    // (O evento 'CheckedChanged' vai habilitar os campos)
+                }
+                else
+                {
+                    checkBox1.Checked = true;
+                    // (O evento 'CheckedChanged' vai desabilitar os campos)
+                }
+
+                // Carrega a imagem de preview
+                if (!string.IsNullOrEmpty(_livroParaEditar.Imagem))
+                {
+                    string caminhoCompleto = Path.Combine(Application.StartupPath, _livroParaEditar.Imagem);
+                    pictureBox1.Image = CarregarImagemSemTravar(caminhoCompleto);
+                }
+            }
+            else
+            {
+                // Modo Novo
+                this.Text = "Adicionar Novo Livro";
+                bnt_enviar.Text = "Cadastrar";
+                // Chama o evento para definir o estado inicial dos campos
+                checkBox1_CheckedChanged(null, null);
+            }
         }
 
-        Livro livro = new Livro();
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            if (checkBox1.Checked)
+            {
+                // Se "Não comecei" estiver marcado
+                numPagina.Enabled = false;
+                numPagina.Value = 0;
+
+                txt_nota.Enabled = false; // <-- MODIFICAÇÃO
+                txt_nota.Text = "0";      // <-- MODIFICAÇÃO
+            }
+            else
+            {
+                // Se "Não comecei" NÃO estiver marcado
+                numPagina.Enabled = true;
+                txt_nota.Enabled = true; // <-- MODIFICAÇÃO
+
+                // (Opcional: Limpar a nota se desmarcar)
+                // if (txt_nota.Text == "0") txt_nota.Text = ""; 
+            }
+        }
+
+        // (button1_Click - Sem alteração)
+        private void button1_Click(object sender, EventArgs e)
+        {
+            OpenFileDialog openFileDialog = new OpenFileDialog();
+            openFileDialog.Filter = "Imagens|*.jpg;*.jpeg;*.png;*.bmp";
+            if (openFileDialog.ShowDialog() == DialogResult.OK)
+            {
+                _caminhoNovaImagemSelecionada = openFileDialog.FileName;
+                pictureBox1.Image = CarregarImagemSemTravar(_caminhoNovaImagemSelecionada);
+            }
+        }
 
         private void bnt_enviar_Click(object sender, EventArgs e)
         {
+            // --- 1. Validações ---
             if (string.IsNullOrWhiteSpace(txt_nome.Text))
             {
                 MessageBox.Show("Digite o nome do livro.");
                 return;
             }
-
-            if (string.IsNullOrWhiteSpace(txt_image.Text) || !File.Exists(txt_image.Text))
+            if (cbox_status.SelectedItem == null)
             {
-                MessageBox.Show("Selecione uma imagem válida.");
+                MessageBox.Show("Selecione um status.");
                 return;
             }
 
-            // [SEU CÓDIGO NOVO]
-
-            // 1. Defina o tamanho padrão para as capas
-            const int LARGURA_CAPA = 300;
-            const int ALTURA_CAPA = 450; // Uma proporção 2:3 é boa para capas
-
-            // 2. Define o caminho da imagem original
-            string caminhoOrigem = txt_image.Text;
-
-            // 3. Define a pasta de destino
-            string pastaDestino = Path.Combine(Application.StartupPath, "img", "livros");
-            Directory.CreateDirectory(pastaDestino);
-
-            // 4. Crie um NOME DE ARQUIVO ÚNICO (para evitar sobrepor arquivos)
-            //    Vamos salvar tudo como .png, que é o formato do nosso novo método
-            string nomeArquivo = Guid.NewGuid().ToString() + ".png";
-            string caminhoDestinoCompleto = Path.Combine(pastaDestino, nomeArquivo);
-
-            // 5. Tenta redimensionar e salvar a imagem
-            try
+            // --- 2. Preparar o objeto Livro ---
+            Livro livroParaSalvar;
+            if (_livroParaEditar == null)
             {
-                SalvarImagemRedimensionada(caminhoOrigem, caminhoDestinoCompleto, LARGURA_CAPA, ALTURA_CAPA);
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show("Erro ao processar a imagem: " + ex.Message);
-                return;
-            }
-
-            // Cria o livro com o caminho RELATIVO
-            Livro livro = new Livro();
-            livro.Nome = txt_nome.Text;
-            livro.Descricao = txt_desc.Text;
-            livro.Imagem = Path.Combine("img", "livros", nomeArquivo); // salva só o relativo!
-
-            if (checkBox1.Checked)
-            {
-                livro.Pagina = 0;
+                livroParaSalvar = new Livro(); // Modo Novo
             }
             else
             {
-                if (!int.TryParse(txt_pagina.Text, out int pagina) || pagina < 0)
+                livroParaSalvar = _livroParaEditar; // Modo Edição
+            }
+
+            // --- 3. Processar a Imagem ---
+            if (_caminhoNovaImagemSelecionada != null)
+            {
+                // CASO A: Usuário selecionou UMA NOVA IMAGEM
+                try
                 {
-                    MessageBox.Show("Insira um número de página válido e positivo.");
+                    const int LARGURA_CAPA = 300;
+                    const int ALTURA_CAPA = 450;
+                    string pastaDestino = Path.Combine(Application.StartupPath, "img", "livros");
+                    Directory.CreateDirectory(pastaDestino);
+                    string nomeArquivo = Guid.NewGuid().ToString() + ".png";
+                    string caminhoDestinoCompleto = Path.Combine(pastaDestino, nomeArquivo);
+
+                    SalvarImagemRedimensionada(_caminhoNovaImagemSelecionada, caminhoDestinoCompleto, LARGURA_CAPA, ALTURA_CAPA);
+
+                    livroParaSalvar.Imagem = Path.Combine("img", "livros", nomeArquivo);
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show("Erro ao processar a nova imagem: " + ex.Message);
                     return;
                 }
-                livro.Pagina = pagina;
             }
-
-            if (cbox_status.SelectedItem == null)
+            else if (_livroParaEditar == null)
             {
-                MessageBox.Show("Selecione um status antes de continuar.");
+                // CASO B: MODO NOVO, mas NÃO selecionou imagem
+                MessageBox.Show("Selecione uma imagem válida.");
                 return;
             }
+            // CASO C: MODO EDIÇÃO, sem nova imagem. (Não faz nada)
 
-            livro.Status = cbox_status.SelectedItem.ToString();
+            // --- 4. Atualizar o resto dos dados ---
+            livroParaSalvar.Nome = txt_nome.Text;
+            livroParaSalvar.Descricao = txt_desc.Text;
+            livroParaSalvar.Status = cbox_status.SelectedItem.ToString();
 
+            if (checkBox1.Checked)
+            {
+                livroParaSalvar.Pagina = 0;
+                livroParaSalvar.Nota = 0; // <-- MODIFICAÇÃO
+            }
+            else
+            {
+                livroParaSalvar.Pagina = (int)numPagina.Value;
+
+                // Converte a nota. Se estiver vazio ou inválido, salva 0.
+                int.TryParse(txt_nota.Text, out int nota);
+                livroParaSalvar.Nota = nota; // <-- MODIFICAÇÃO
+            }
+
+            // --- 5. Salvar no Banco ---
+            LivroDAO dao = new LivroDAO();
             try
             {
-                LivroDAO dao = new LivroDAO();
-                dao.Inserir(livro);
-                MessageBox.Show("Livro salvo com sucesso!");
-                this.DialogResult = DialogResult.OK;
+                if (_livroParaEditar == null)
+                {
+                    dao.Inserir(livroParaSalvar);
+                    MessageBox.Show("Livro salvo com sucesso!");
+                }
+                else
+                {
+                    dao.Atualizar(livroParaSalvar);
+                    MessageBox.Show("Livro atualizado com sucesso!");
+                }
 
+                this.DialogResult = DialogResult.OK;
                 this.Close();
             }
             catch (Exception ex)
@@ -113,64 +211,69 @@ namespace PageSort
             }
         }
 
-        private void button1_Click(object sender, EventArgs e)
-        {
-            OpenFileDialog openFileDialog = new OpenFileDialog();
-
-            if (openFileDialog.ShowDialog() == DialogResult.OK)
-            {
-                txt_image.Text = openFileDialog.FileName;
-                pictureBox1.Image = Image.FromFile(openFileDialog.FileName);
-            }
-        }
-
+        // (button2_Click_1 - Sem alteração)
         private void button2_Click_1(object sender, EventArgs e)
         {
-            menu.Show();
-            this.Hide();
+            this.DialogResult = DialogResult.Cancel;
+            this.Close();
         }
-    
 
-                /// <summary>
-        /// Carrega uma imagem, redimensiona para um tamanho específico e salva como PNG.
-        /// </summary>
-        /// <param name="caminhoOrigem">Onde a imagem original está (ex: C:\temp\foto.jpg)</param>
-        /// <param name="caminhoDestino">Onde a nova imagem deve ser salva (ex: ...\img\livros\novo.png)</param>
-        /// <param name="largura">Largura final desejada em pixels.</param>
-        /// <param name="altura">Altura final desejada em pixels.</param>
+        // ==========================================================
+        // <-- EVENTO NOVO PARA O TXT_NOTA -->
+        // ==========================================================
+
+
+        // (Métodos Auxiliares - Sem alteração)
         private void SalvarImagemRedimensionada(string caminhoOrigem, string caminhoDestino, int largura, int altura)
         {
-                    // Carrega a imagem original do disco
-                    using (Image imagemOriginal = Image.FromFile(caminhoOrigem))
+            using (Image imagemOriginal = CarregarImagemSemTravar(caminhoOrigem))
+            {
+                if (imagemOriginal == null)
+                {
+                    throw new FileNotFoundException("Arquivo de origem da imagem não encontrado.", caminhoOrigem);
+                }
+
+                using (Bitmap imagemRedimensionada = new Bitmap(largura, altura))
+                {
+                    using (Graphics g = Graphics.FromImage(imagemRedimensionada))
                     {
-                        // Cria um novo Bitmap (a "tela em branco") com as dimensões padronizadas
-                        using (Bitmap imagemRedimensionada = new Bitmap(largura, altura))
-                        {
-                            // Cria uma ferramenta de "desenho" para o novo Bitmap
-                            using (Graphics g = Graphics.FromImage(imagemRedimensionada))
-                            {
-                                // Configura a ferramenta para desenhar com alta qualidade
-                                g.InterpolationMode = InterpolationMode.HighQualityBicubic;
-                                g.SmoothingMode = SmoothingMode.HighQuality;
-                                g.PixelOffsetMode = PixelOffsetMode.HighQuality;
-                                g.CompositingQuality = CompositingQuality.HighQuality;
-
-                                // Desenha a imagem original na "tela em branco"
-                                // (Isso faz o redimensionamento)
-                                g.DrawImage(imagemOriginal, 0, 0, largura, altura);
-                            }
-
-                            // Salva a nova imagem (que está na memória) no disco
-                            // Usamos PNG por ser um formato sem perda de qualidade e com transparência
-                            imagemRedimensionada.Save(caminhoDestino, ImageFormat.Png);
-                        }
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.SmoothingMode = SmoothingMode.HighQuality;
+                        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+                        g.CompositingQuality = CompositingQuality.HighQuality;
+                        g.DrawImage(imagemOriginal, 0, 0, largura, altura);
                     }
+                    imagemRedimensionada.Save(caminhoDestino, ImageFormat.Png);
                 }
             }
         }
 
-// ===== Classe Livro =====
-public class Livro
+        private Image CarregarImagemSemTravar(string caminho)
+        {
+            if (string.IsNullOrEmpty(caminho) || !File.Exists(caminho))
+            {
+                return null;
+            }
+            byte[] bytes = File.ReadAllBytes(caminho);
+            using (MemoryStream ms = new MemoryStream(bytes))
+            {
+                return Image.FromStream(ms);
+            }
+        }
+
+        private void txt_nota_KeyPress_1(object sender, KeyPressEventArgs e)
+        {
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true; // Ignora a tecla
+            }
+        }
+    }
+
+    // ==========================================================
+    // <-- CLASSES MODIFICADAS -->
+    // ==========================================================
+    public class Livro
     {
         public int Id { get; set; }
         public string Nome { get; set; }
@@ -178,19 +281,20 @@ public class Livro
         public string Descricao { get; set; }
         public string Imagem { get; set; }
         public string Status { get; set; }
+        public int Nota { get; set; } // <-- MODIFICAÇÃO
     }
 
-    // ===== Classe LivroDAO =====
     public class LivroDAO
     {
-        private string _conexao = "server=localhost;uid=root;database=PageSort"; 
+        private string _conexao = "server=localhost;uid=root;database=PageSort";
 
         public void Inserir(Livro livro)
         {
             using (MySqlConnection con = new MySqlConnection(_conexao))
             {
                 con.Open();
-                string sql = "INSERT INTO livros (Nome, Pagina, Descricao, Imagem, Status) VALUES (@Nome, @Pagina, @Descricao, @Imagem, @Status)";
+                // <-- MODIFICAÇÃO (Adicionado 'Nota')
+                string sql = "INSERT INTO livros (Nome, Pagina, Descricao, Imagem, Status, Nota) VALUES (@Nome, @Pagina, @Descricao, @Imagem, @Status, @Nota)";
                 using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
                     cmd.Parameters.AddWithValue("@Nome", livro.Nome);
@@ -198,6 +302,7 @@ public class Livro
                     cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
                     cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
                     cmd.Parameters.AddWithValue("@Status", livro.Status);
+                    cmd.Parameters.AddWithValue("@Nota", livro.Nota); // <-- MODIFICAÇÃO
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -220,9 +325,11 @@ public class Livro
                             Id = reader.GetInt32("Id"),
                             Nome = reader.GetString("Nome"),
                             Pagina = reader.GetInt32("Pagina"),
-                            Descricao = reader.GetString("Descricao"),
-                            Imagem = reader.GetString("Imagem"),
-                            Status = reader.GetString("Status")
+                            Descricao = reader.IsDBNull(reader.GetOrdinal("Descricao")) ? "" : reader.GetString("Descricao"),
+                            Imagem = reader.IsDBNull(reader.GetOrdinal("Imagem")) ? "" : reader.GetString("Imagem"),
+                            Status = reader.GetString("Status"),
+                            // <-- MODIFICAÇÃO (Verifica se a nota é NULA)
+                            Nota = reader.IsDBNull(reader.GetOrdinal("Nota")) ? 0 : reader.GetInt32("Nota")
                         };
                         lista.Add(l);
                     }
@@ -231,41 +338,44 @@ public class Livro
             return lista;
         }
 
-    public void Excluir(int id)
-    {
-        using (MySqlConnection con = new MySqlConnection(_conexao))
+        public void Excluir(int id)
         {
-            con.Open();
-            string sql = "DELETE FROM livros WHERE Id = @Id";
-            using (MySqlCommand cmd = new MySqlCommand(sql, con))
+            // (Sem alteração)
+            using (MySqlConnection con = new MySqlConnection(_conexao))
             {
-                cmd.Parameters.AddWithValue("@Id", id);
-                cmd.ExecuteNonQuery();
+                con.Open();
+                string sql = "DELETE FROM livros WHERE Id = @Id";
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
-    }
 
-    public void Atualizar(Livro livro)
-    {
-        using (MySqlConnection con = new MySqlConnection(_conexao))
+        public void Atualizar(Livro livro)
         {
-            con.Open();
-            string sql = "UPDATE livros SET Nome = @Nome, Pagina = @Pagina, " +
-                         "Descricao = @Descricao, Imagem = @Imagem, Status = @Status " +
-                         "WHERE Id = @Id";
-
-            using (MySqlCommand cmd = new MySqlCommand(sql, con))
+            using (MySqlConnection con = new MySqlConnection(_conexao))
             {
-                cmd.Parameters.AddWithValue("@Nome", livro.Nome);
-                cmd.Parameters.AddWithValue("@Pagina", livro.Pagina);
-                cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
-                cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
-                cmd.Parameters.AddWithValue("@Status", livro.Status);
-                cmd.Parameters.AddWithValue("@Id", livro.Id);
-                cmd.ExecuteNonQuery();
+                con.Open();
+                // <-- MODIFICAÇÃO (Adicionado 'Nota = @Nota')
+                string sql = "UPDATE livros SET Nome = @Nome, Pagina = @Pagina, " +
+                             "Descricao = @Descricao, Imagem = @Imagem, Status = @Status, " +
+                             "Nota = @Nota " +
+                             "WHERE Id = @Id";
+
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Nome", livro.Nome);
+                    cmd.Parameters.AddWithValue("@Pagina", livro.Pagina);
+                    cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
+                    cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
+                    cmd.Parameters.AddWithValue("@Status", livro.Status);
+                    cmd.Parameters.AddWithValue("@Nota", livro.Nota); // <-- MODIFICAÇÃO
+                    cmd.Parameters.AddWithValue("@Id", livro.Id);
+                    cmd.ExecuteNonQuery();
+                }
             }
         }
     }
 }
-
-

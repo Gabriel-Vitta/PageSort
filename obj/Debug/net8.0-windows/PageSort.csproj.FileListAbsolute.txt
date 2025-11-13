@@ -36,3 +36,4 @@ C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windo
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.Properties.Resources.resources
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.Frm_Menu.resources
 C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.Frm_livro.resources
+C:\Users\Micro\Documents\Trabalhos Facul\Queiroz\PageSort\obj\Debug\net8.0-windows\PageSort.Frm_Tutorial.resources

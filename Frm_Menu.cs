@@ -60,7 +60,7 @@ namespace PageSort
             Livro livroClicado = picClicado.Tag as Livro;
             if (livroClicado == null) return;
 
-            Frm_livro telaDetalhes = new Frm_livro(livroClicado);
+            Frm_livro telaDetalhes = new Frm_livro(this, livroClicado);
 
             // 1. Capture o "resultado" da tela quando ela fechar
             DialogResult resultado = telaDetalhes.ShowDialog();
@@ -248,6 +248,12 @@ namespace PageSort
                 case "finalizado": return Path.Combine(pasta, "status_finalizado.png");
                 default: return Path.Combine(pasta, "status_default.png");
             }
+        }
+
+        private void picAjuda_Click(object sender, EventArgs e)
+        {
+            Frm_Tutorial telaTutorial = new Frm_Tutorial();
+            telaTutorial.ShowDialog();
         }
     }
 }

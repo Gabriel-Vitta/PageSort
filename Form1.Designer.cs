@@ -28,39 +28,40 @@
         /// </summary>
         private void InitializeComponent()
         {
+            System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Form1));
             checkBox1 = new CheckBox();
             pictureBox1 = new PictureBox();
             cbox_status = new ComboBox();
             txt_image = new TextBox();
             txt_desc = new TextBox();
-            txt_pagina = new TextBox();
             txt_nome = new TextBox();
-            label5 = new Label();
-            label4 = new Label();
-            label3 = new Label();
-            label2 = new Label();
             bnt_enviar = new Button();
-            label1 = new Label();
             button1 = new Button();
             button2 = new Button();
+            panelForm = new Panel();
+            txt_nota = new TextBox();
+            numPagina = new NumericUpDown();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            panelForm.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)numPagina).BeginInit();
             SuspendLayout();
             // 
             // checkBox1
             // 
-            checkBox1.AutoSize = true;
-            checkBox1.Location = new Point(244, 103);
+            checkBox1.BackColor = SystemColors.Window;
+            checkBox1.Location = new Point(157, 403);
             checkBox1.Name = "checkBox1";
-            checkBox1.Size = new Size(96, 19);
+            checkBox1.Size = new Size(96, 21);
             checkBox1.TabIndex = 39;
-            checkBox1.Text = "Não comecei";
-            checkBox1.UseVisualStyleBackColor = true;
+            checkBox1.Text = "Não Iniciado";
+            checkBox1.UseVisualStyleBackColor = false;
+            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             // 
             // pictureBox1
             // 
-            pictureBox1.Location = new Point(389, 83);
+            pictureBox1.Location = new Point(301, 214);
             pictureBox1.Name = "pictureBox1";
-            pictureBox1.Size = new Size(276, 288);
+            pictureBox1.Size = new Size(175, 160);
             pictureBox1.SizeMode = PictureBoxSizeMode.StretchImage;
             pictureBox1.TabIndex = 38;
             pictureBox1.TabStop = false;
@@ -69,143 +70,119 @@
             // 
             cbox_status.FormattingEnabled = true;
             cbox_status.Items.AddRange(new object[] { "Cancelado", "Hiato", "Interessado", "Lendo", "Semanais", "Finalizado" });
-            cbox_status.Location = new Point(126, 203);
+            cbox_status.Location = new Point(107, 460);
             cbox_status.Name = "cbox_status";
-            cbox_status.Size = new Size(121, 23);
+            cbox_status.Size = new Size(78, 23);
             cbox_status.TabIndex = 37;
             // 
             // txt_image
             // 
-            txt_image.Location = new Point(389, 46);
+            txt_image.Location = new Point(759, 12);
             txt_image.Name = "txt_image";
-            txt_image.Size = new Size(276, 23);
+            txt_image.Size = new Size(400, 23);
             txt_image.TabIndex = 36;
             // 
             // txt_desc
             // 
-            txt_desc.Location = new Point(148, 153);
+            txt_desc.Location = new Point(23, 284);
+            txt_desc.Multiline = true;
             txt_desc.Name = "txt_desc";
-            txt_desc.Size = new Size(100, 23);
+            txt_desc.Size = new Size(250, 102);
             txt_desc.TabIndex = 35;
-            // 
-            // txt_pagina
-            // 
-            txt_pagina.Location = new Point(120, 99);
-            txt_pagina.Name = "txt_pagina";
-            txt_pagina.Size = new Size(100, 23);
-            txt_pagina.TabIndex = 34;
             // 
             // txt_nome
             // 
-            txt_nome.Location = new Point(99, 40);
+            txt_nome.BorderStyle = BorderStyle.None;
+            txt_nome.Location = new Point(23, 196);
+            txt_nome.Multiline = true;
             txt_nome.Name = "txt_nome";
-            txt_nome.Size = new Size(100, 23);
+            txt_nome.Size = new Size(250, 33);
             txt_nome.TabIndex = 33;
-            // 
-            // label5
-            // 
-            label5.AutoSize = true;
-            label5.Font = new Font("Segoe UI", 13F);
-            label5.Location = new Point(32, 142);
-            label5.Name = "label5";
-            label5.Size = new Size(92, 25);
-            label5.TabIndex = 32;
-            label5.Text = "Descrição:";
-            // 
-            // label4
-            // 
-            label4.AutoSize = true;
-            label4.Font = new Font("Segoe UI", 13F);
-            label4.Location = new Point(301, 46);
-            label4.Name = "label4";
-            label4.Size = new Size(82, 25);
-            label4.TabIndex = 31;
-            label4.Text = "Imagem:";
-            // 
-            // label3
-            // 
-            label3.AutoSize = true;
-            label3.Font = new Font("Segoe UI", 13F);
-            label3.Location = new Point(32, 199);
-            label3.Name = "label3";
-            label3.Size = new Size(64, 25);
-            label3.TabIndex = 30;
-            label3.Text = "Status:";
-            // 
-            // label2
-            // 
-            label2.AutoSize = true;
-            label2.Font = new Font("Segoe UI", 13F);
-            label2.Location = new Point(32, 96);
-            label2.Name = "label2";
-            label2.Size = new Size(68, 25);
-            label2.TabIndex = 29;
-            label2.Text = "Página:";
             // 
             // bnt_enviar
             // 
-            bnt_enviar.Location = new Point(36, 320);
+            bnt_enviar.BackColor = Color.Firebrick;
+            bnt_enviar.Location = new Point(178, 533);
             bnt_enviar.Name = "bnt_enviar";
-            bnt_enviar.Size = new Size(123, 36);
+            bnt_enviar.Size = new Size(169, 42);
             bnt_enviar.TabIndex = 28;
             bnt_enviar.Text = "Cadastrar";
-            bnt_enviar.UseVisualStyleBackColor = true;
+            bnt_enviar.UseVisualStyleBackColor = false;
             bnt_enviar.Click += bnt_enviar_Click;
-            // 
-            // label1
-            // 
-            label1.AutoSize = true;
-            label1.Font = new Font("Segoe UI", 13F);
-            label1.Location = new Point(32, 37);
-            label1.Name = "label1";
-            label1.Size = new Size(65, 25);
-            label1.TabIndex = 27;
-            label1.Text = "Nome:";
             // 
             // button1
             // 
-            button1.Location = new Point(679, 45);
+            button1.Location = new Point(351, 404);
             button1.Name = "button1";
             button1.Size = new Size(75, 23);
             button1.TabIndex = 40;
-            button1.Text = "button1";
+            button1.Text = "...";
             button1.UseVisualStyleBackColor = true;
             button1.Click += button1_Click;
             // 
             // button2
             // 
-            button2.Location = new Point(279, 353);
+            button2.BackgroundImage = (Image)resources.GetObject("button2.BackgroundImage");
+            button2.BackgroundImageLayout = ImageLayout.Zoom;
+            button2.Location = new Point(14, 595);
             button2.Name = "button2";
-            button2.Size = new Size(75, 23);
+            button2.Size = new Size(100, 60);
             button2.TabIndex = 41;
-            button2.Text = "button2";
             button2.UseVisualStyleBackColor = true;
             button2.Click += button2_Click_1;
+            // 
+            // panelForm
+            // 
+            panelForm.BackColor = Color.Transparent;
+            panelForm.Controls.Add(txt_nota);
+            panelForm.Controls.Add(numPagina);
+            panelForm.Controls.Add(txt_desc);
+            panelForm.Controls.Add(button2);
+            panelForm.Controls.Add(button1);
+            panelForm.Controls.Add(bnt_enviar);
+            panelForm.Controls.Add(pictureBox1);
+            panelForm.Controls.Add(checkBox1);
+            panelForm.Controls.Add(cbox_status);
+            panelForm.Controls.Add(txt_nome);
+            panelForm.Location = new Point(-2, 1);
+            panelForm.Name = "panelForm";
+            panelForm.Size = new Size(1038, 658);
+            panelForm.TabIndex = 42;
+            // 
+            // txt_nota
+            // 
+            txt_nota.Location = new Point(85, 430);
+            txt_nota.Multiline = true;
+            txt_nota.Name = "txt_nota";
+            txt_nota.Size = new Size(22, 28);
+            txt_nota.TabIndex = 44;
+            txt_nota.KeyPress += txt_nota_KeyPress_1;
+            // 
+            // numPagina
+            // 
+            numPagina.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            numPagina.Location = new Point(107, 398);
+            numPagina.Name = "numPagina";
+            numPagina.Size = new Size(44, 29);
+            numPagina.TabIndex = 42;
             // 
             // Form1
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
-            Controls.Add(button2);
-            Controls.Add(button1);
-            Controls.Add(checkBox1);
-            Controls.Add(pictureBox1);
-            Controls.Add(cbox_status);
+            BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
+            BackgroundImageLayout = ImageLayout.Stretch;
+            ClientSize = new Size(523, 665);
+            Controls.Add(panelForm);
             Controls.Add(txt_image);
-            Controls.Add(txt_desc);
-            Controls.Add(txt_pagina);
-            Controls.Add(txt_nome);
-            Controls.Add(label5);
-            Controls.Add(label4);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(bnt_enviar);
-            Controls.Add(label1);
+            DoubleBuffered = true;
             Name = "Form1";
             Text = "Form1";
             Load += Form1_Load;
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            panelForm.ResumeLayout(false);
+            panelForm.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)numPagina).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -217,15 +194,12 @@
         private ComboBox cbox_status;
         private TextBox txt_image;
         private TextBox txt_desc;
-        private TextBox txt_pagina;
         private TextBox txt_nome;
-        private Label label5;
-        private Label label4;
-        private Label label3;
-        private Label label2;
         private Button bnt_enviar;
-        private Label label1;
         private Button button1;
         private Button button2;
+        private Panel panelForm;
+        private NumericUpDown numPagina;
+        private TextBox txt_nota;
     }
 }
