@@ -30,7 +30,9 @@
         {
             System.ComponentModel.ComponentResourceManager resources = new System.ComponentModel.ComponentResourceManager(typeof(Frm_Menu));
             panel_estante = new DoubleBufferedPanel();
+            picRecupera = new PictureBox();
             picAjuda = new PictureBox();
+            ((System.ComponentModel.ISupportInitialize)picRecupera).BeginInit();
             ((System.ComponentModel.ISupportInitialize)picAjuda).BeginInit();
             SuspendLayout();
             // 
@@ -45,9 +47,23 @@
             panel_estante.Size = new Size(914, 651);
             panel_estante.TabIndex = 0;
             // 
+            // picRecupera
+            // 
+            picRecupera.BackColor = Color.Transparent;
+            picRecupera.BackgroundImage = (Image)resources.GetObject("picRecupera.BackgroundImage");
+            picRecupera.BackgroundImageLayout = ImageLayout.Zoom;
+            picRecupera.Cursor = Cursors.Hand;
+            picRecupera.Location = new Point(0, 465);
+            picRecupera.Name = "picRecupera";
+            picRecupera.Size = new Size(173, 155);
+            picRecupera.TabIndex = 0;
+            picRecupera.TabStop = false;
+            picRecupera.Click += picRecupera_Click;
+            // 
             // picAjuda
             // 
             picAjuda.BackColor = Color.Transparent;
+            picAjuda.Cursor = Cursors.Hand;
             picAjuda.Image = Properties.Resources.tutorial;
             picAjuda.Location = new Point(667, 427);
             picAjuda.Name = "picAjuda";
@@ -64,11 +80,13 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Zoom;
             ClientSize = new Size(914, 651);
+            Controls.Add(picRecupera);
             Controls.Add(picAjuda);
             Controls.Add(panel_estante);
             DoubleBuffered = true;
             Name = "Frm_Menu";
             Text = "Frm_Menu";
+            ((System.ComponentModel.ISupportInitialize)picRecupera).EndInit();
             ((System.ComponentModel.ISupportInitialize)picAjuda).EndInit();
             ResumeLayout(false);
         }
@@ -77,5 +95,6 @@
 
         private DoubleBufferedPanel panel_estante;
         private PictureBox picAjuda;
+        private PictureBox picRecupera;
     }
 }

@@ -72,7 +72,7 @@
             cbox_status.Items.AddRange(new object[] { "Cancelado", "Hiato", "Interessado", "Lendo", "Semanais", "Finalizado" });
             cbox_status.Location = new Point(107, 460);
             cbox_status.Name = "cbox_status";
-            cbox_status.Size = new Size(78, 23);
+            cbox_status.Size = new Size(90, 23);
             cbox_status.TabIndex = 37;
             // 
             // txt_image
@@ -84,19 +84,23 @@
             // 
             // txt_desc
             // 
-            txt_desc.Location = new Point(23, 284);
+            txt_desc.BorderStyle = BorderStyle.None;
+            txt_desc.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txt_desc.Location = new Point(30, 285);
             txt_desc.Multiline = true;
             txt_desc.Name = "txt_desc";
-            txt_desc.Size = new Size(250, 102);
+            txt_desc.Size = new Size(250, 112);
             txt_desc.TabIndex = 35;
             // 
             // txt_nome
             // 
+            txt_nome.BackColor = Color.SaddleBrown;
             txt_nome.BorderStyle = BorderStyle.None;
-            txt_nome.Location = new Point(23, 196);
+            txt_nome.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
+            txt_nome.Location = new Point(30, 194);
             txt_nome.Multiline = true;
             txt_nome.Name = "txt_nome";
-            txt_nome.Size = new Size(250, 33);
+            txt_nome.Size = new Size(250, 27);
             txt_nome.TabIndex = 33;
             // 
             // bnt_enviar
@@ -151,6 +155,8 @@
             // 
             // txt_nota
             // 
+            txt_nota.BorderStyle = BorderStyle.None;
+            txt_nota.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             txt_nota.Location = new Point(85, 430);
             txt_nota.Multiline = true;
             txt_nota.Name = "txt_nota";
@@ -160,10 +166,11 @@
             // 
             // numPagina
             // 
+            numPagina.BorderStyle = BorderStyle.None;
             numPagina.Font = new Font("Segoe UI", 12F, FontStyle.Regular, GraphicsUnit.Point, 0);
             numPagina.Location = new Point(107, 398);
             numPagina.Name = "numPagina";
-            numPagina.Size = new Size(44, 29);
+            numPagina.Size = new Size(44, 25);
             numPagina.TabIndex = 42;
             // 
             // Form1

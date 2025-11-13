@@ -255,5 +255,15 @@ namespace PageSort
             Frm_Tutorial telaTutorial = new Frm_Tutorial();
             telaTutorial.ShowDialog();
         }
+
+        private void picRecupera_Click(object sender, EventArgs e)
+        {
+            Frm_lixo telaLixeira = new Frm_lixo();
+            telaLixeira.ShowDialog(); // Mostra a lixeira e espera ela fechar
+
+            // Quando a telaLixeira fechar, atualiza a estante principal,
+            // pois um livro pode ter sido restaurado.
+            RecarregarEstante();
+        }
     }
 }

@@ -39,16 +39,19 @@
             label3 = new Label();
             label4 = new Label();
             label5 = new Label();
+            pictureBox5 = new PictureBox();
+            label6 = new Label();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox2).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox3).BeginInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).BeginInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox5).BeginInit();
             SuspendLayout();
             // 
             // btnFechar
             // 
             btnFechar.BackgroundImageLayout = ImageLayout.None;
-            btnFechar.Location = new Point(702, 389);
+            btnFechar.Location = new Point(687, 526);
             btnFechar.Name = "btnFechar";
             btnFechar.Size = new Size(86, 23);
             btnFechar.TabIndex = 1;
@@ -101,7 +104,7 @@
             // 
             pictureBox4.BackgroundImage = Properties.Resources.livro;
             pictureBox4.BackgroundImageLayout = ImageLayout.Zoom;
-            pictureBox4.Location = new Point(30, 332);
+            pictureBox4.Location = new Point(26, 332);
             pictureBox4.Name = "pictureBox4";
             pictureBox4.Size = new Size(61, 70);
             pictureBox4.TabIndex = 6;
@@ -142,11 +145,33 @@
             label5.Size = new Size(0, 15);
             label5.TabIndex = 10;
             // 
+            // pictureBox5
+            // 
+            pictureBox5.BackColor = Color.Transparent;
+            pictureBox5.BackgroundImage = Properties.Resources.recupera;
+            pictureBox5.BackgroundImageLayout = ImageLayout.Zoom;
+            pictureBox5.Location = new Point(26, 426);
+            pictureBox5.Name = "pictureBox5";
+            pictureBox5.Size = new Size(61, 84);
+            pictureBox5.TabIndex = 11;
+            pictureBox5.TabStop = false;
+            // 
+            // label6
+            // 
+            label6.AutoSize = true;
+            label6.Location = new Point(119, 445);
+            label6.Name = "label6";
+            label6.Size = new Size(391, 45);
+            label6.TabIndex = 12;
+            label6.Text = "Esse botão serve para recuperar livros que foram excluídos. \r\nAo clicar nele, basta selecionar o livro desejado e confirmar a restauração\r\n para que ele volte à sua lista principal.";
+            // 
             // Frm_Tutorial
             // 
             AutoScaleDimensions = new SizeF(7F, 15F);
             AutoScaleMode = AutoScaleMode.Font;
-            ClientSize = new Size(800, 450);
+            ClientSize = new Size(800, 561);
+            Controls.Add(label6);
+            Controls.Add(pictureBox5);
             Controls.Add(label5);
             Controls.Add(label4);
             Controls.Add(label3);
@@ -163,6 +188,7 @@
             ((System.ComponentModel.ISupportInitialize)pictureBox2).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox3).EndInit();
             ((System.ComponentModel.ISupportInitialize)pictureBox4).EndInit();
+            ((System.ComponentModel.ISupportInitialize)pictureBox5).EndInit();
             ResumeLayout(false);
             PerformLayout();
         }
@@ -178,5 +204,7 @@
         private Label label3;
         private Label label4;
         private Label label5;
+        private PictureBox pictureBox5;
+        private Label label6;
     }
 }

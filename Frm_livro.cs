@@ -32,8 +32,9 @@ namespace PageSort
                 // são os mesmos que você deu no Designer.
                 lbl_nome.Text = _livroAtual.Nome;
                 lbl_descricao.Text = _livroAtual.Descricao;
-                lbl_pagina.Text =  _livroAtual.Pagina.ToString();
-                lbl_status.Text =  _livroAtual.Status;
+                lbl_pagina.Text = _livroAtual.Pagina.ToString();
+                lbl_status.Text = _livroAtual.Status;
+                lbl_nota.Text = _livroAtual.Nota.ToString();
 
                 // --- Carrega a Imagem (Método Rápido) ---
                 string caminhoRelativo = _livroAtual.Imagem;
@@ -99,7 +100,7 @@ namespace PageSort
                 {
                     LivroDAO dao = new LivroDAO();
                     // <-- MUDANÇA 5: Usamos '_livroAtual' em vez de '_livro'
-                    dao.Excluir(_livroAtual.Id);
+                    dao.MarcarComoExcluido(_livroAtual.Id);
 
                     this.DialogResult = DialogResult.OK;
                     this.Close();
@@ -125,6 +126,11 @@ namespace PageSort
             {
                 return Image.FromStream(ms);
             }
+        }
+
+        private void Frm_livro_Load_1(object sender, EventArgs e)
+        {
+
         }
     }
 }

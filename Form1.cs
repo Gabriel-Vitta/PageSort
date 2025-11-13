@@ -1,4 +1,3 @@
-// (Seus 'usings' continuam os mesmos)
 using MySql.Data.MySqlClient;
 using System;
 using System.Collections.Generic;
@@ -13,20 +12,29 @@ namespace PageSort
 {
     public partial class Form1 : Form
     {
-        // (Propriedades privadas - sem alteração)
+        // (Propriedades privadas)
         private Frm_Menu menu;
         private Livro _livroParaEditar;
         private string _caminhoNovaImagemSelecionada = null;
 
-        // (Construtores - sem alteração)
+        private bool _isUpdatingNota = false; // <-- ADICIONEI ESTA LINHA
+
+        // (Construtor "Novo")
         public Form1(Frm_Menu menuPrincipal)
         {
             InitializeComponent();
             this.StartPosition = FormStartPosition.CenterScreen;
             this.menu = menuPrincipal;
             _livroParaEditar = null;
+            txt_nome.BackColor = ColorTranslator.FromHtml("#6F422F");
+            txt_desc.BackColor = ColorTranslator.FromHtml("#6F422F");
+            numPagina.BackColor = ColorTranslator.FromHtml("#6F422F");
+            txt_nota.BackColor = ColorTranslator.FromHtml("#6F422F");
+            cbox_status.BackColor = ColorTranslator.FromHtml("#6F422F");
+            checkBox1.BackColor = ColorTranslator.FromHtml("#6F422F");
         }
 
+        // (Construtor "Editar")
         public Form1(Frm_Menu menuPrincipal, Livro livro)
         {
             InitializeComponent();
@@ -48,20 +56,17 @@ namespace PageSort
                 txt_desc.Text = _livroParaEditar.Descricao;
                 cbox_status.SelectedItem = _livroParaEditar.Status;
                 numPagina.Value = _livroParaEditar.Pagina;
-                txt_nota.Text = _livroParaEditar.Nota.ToString(); // <-- MODIFICAÇÃO
+                txt_nota.Text = _livroParaEditar.Nota.ToString();
 
                 if (_livroParaEditar.Pagina > 0)
                 {
                     checkBox1.Checked = false;
-                    // (O evento 'CheckedChanged' vai habilitar os campos)
                 }
                 else
                 {
                     checkBox1.Checked = true;
-                    // (O evento 'CheckedChanged' vai desabilitar os campos)
                 }
 
-                // Carrega a imagem de preview
                 if (!string.IsNullOrEmpty(_livroParaEditar.Imagem))
                 {
                     string caminhoCompleto = Path.Combine(Application.StartupPath, _livroParaEditar.Imagem);
@@ -73,7 +78,6 @@ namespace PageSort
                 // Modo Novo
                 this.Text = "Adicionar Novo Livro";
                 bnt_enviar.Text = "Cadastrar";
-                // Chama o evento para definir o estado inicial dos campos
                 checkBox1_CheckedChanged(null, null);
             }
         }
@@ -82,26 +86,19 @@ namespace PageSort
         {
             if (checkBox1.Checked)
             {
-                // Se "Não comecei" estiver marcado
                 numPagina.Enabled = false;
                 numPagina.Value = 0;
-
-                txt_nota.Enabled = false; // <-- MODIFICAÇÃO
-                txt_nota.Text = "0";      // <-- MODIFICAÇÃO
+                txt_nota.Enabled = false;
+                txt_nota.Text = "0";
             }
             else
             {
-                // Se "Não comecei" NÃO estiver marcado
                 numPagina.Enabled = true;
-                txt_nota.Enabled = true; // <-- MODIFICAÇÃO
-
-                // (Opcional: Limpar a nota se desmarcar)
-                // if (txt_nota.Text == "0") txt_nota.Text = ""; 
+                txt_nota.Enabled = true;
             }
         }
 
-        // (button1_Click - Sem alteração)
-        private void button1_Click(object sender, EventArgs e)
+        private void button1_Click(object sender, EventArgs e) // Botão "Procurar Imagem"
         {
             OpenFileDialog openFileDialog = new OpenFileDialog();
             openFileDialog.Filter = "Imagens|*.jpg;*.jpeg;*.png;*.bmp";
@@ -140,7 +137,7 @@ namespace PageSort
             // --- 3. Processar a Imagem ---
             if (_caminhoNovaImagemSelecionada != null)
             {
-                // CASO A: Usuário selecionou UMA NOVA IMAGEM
+                // (Lógica de salvar imagem - sem alteração)
                 try
                 {
                     const int LARGURA_CAPA = 300;
@@ -162,11 +159,9 @@ namespace PageSort
             }
             else if (_livroParaEditar == null)
             {
-                // CASO B: MODO NOVO, mas NÃO selecionou imagem
                 MessageBox.Show("Selecione uma imagem válida.");
                 return;
             }
-            // CASO C: MODO EDIÇÃO, sem nova imagem. (Não faz nada)
 
             // --- 4. Atualizar o resto dos dados ---
             livroParaSalvar.Nome = txt_nome.Text;
@@ -176,15 +171,26 @@ namespace PageSort
             if (checkBox1.Checked)
             {
                 livroParaSalvar.Pagina = 0;
-                livroParaSalvar.Nota = 0; // <-- MODIFICAÇÃO
+                livroParaSalvar.Nota = 0;
             }
             else
             {
                 livroParaSalvar.Pagina = (int)numPagina.Value;
 
-                // Converte a nota. Se estiver vazio ou inválido, salva 0.
+                // <-- LÓGICA DE LIMITE DE NOTA (VALIDAÇÃO FINAL) ADICIONADA AQUI -->
                 int.TryParse(txt_nota.Text, out int nota);
-                livroParaSalvar.Nota = nota; // <-- MODIFICAÇÃO
+
+                if (nota > 10)
+                {
+                    MessageBox.Show("A nota foi corrigida para 10, que é o valor máximo.", "Aviso", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                    nota = 10;
+                }
+                else if (nota < 0)
+                {
+                    nota = 0;
+                }
+                livroParaSalvar.Nota = nota;
+                // <-- FIM DA MODIFICAÇÃO -->
             }
 
             // --- 5. Salvar no Banco ---
@@ -211,19 +217,43 @@ namespace PageSort
             }
         }
 
-        // (button2_Click_1 - Sem alteração)
-        private void button2_Click_1(object sender, EventArgs e)
+        private void button2_Click_1(object sender, EventArgs e) // (Seu botão "Voltar")
         {
             this.DialogResult = DialogResult.Cancel;
             this.Close();
         }
 
-        // ==========================================================
-        // <-- EVENTO NOVO PARA O TXT_NOTA -->
-        // ==========================================================
+        // --- Eventos do txt_nota ---
 
+        private void txt_nota_KeyPress_1(object sender, KeyPressEventArgs e)
+        {
+            // (Bloqueia letras - sem alteração)
+            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
+            {
+                e.Handled = true;
+            }
+        }
 
-        // (Métodos Auxiliares - Sem alteração)
+        // <-- NOVO EVENTO ADICIONADO AQUI -->
+        private void txt_nota_TextChanged(object sender, EventArgs e)
+        {
+            // (Impede o valor de ser digitado acima de 10)
+            if (_isUpdatingNota) return;
+
+            if (int.TryParse(txt_nota.Text, out int nota))
+            {
+                if (nota > 10)
+                {
+                    _isUpdatingNota = true;
+                    txt_nota.Text = "10";
+                    txt_nota.SelectionStart = txt_nota.Text.Length;
+                    _isUpdatingNota = false;
+                }
+            }
+        }
+
+        // --- Métodos Auxiliares (sem alteração) ---
+
         private void SalvarImagemRedimensionada(string caminhoOrigem, string caminhoDestino, int largura, int altura)
         {
             using (Image imagemOriginal = CarregarImagemSemTravar(caminhoOrigem))
@@ -260,18 +290,11 @@ namespace PageSort
                 return Image.FromStream(ms);
             }
         }
-
-        private void txt_nota_KeyPress_1(object sender, KeyPressEventArgs e)
-        {
-            if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar))
-            {
-                e.Handled = true; // Ignora a tecla
-            }
-        }
     }
 
+
     // ==========================================================
-    // <-- CLASSES MODIFICADAS -->
+    // (CLASSES Livro e LivroDAO - Sem alteração)
     // ==========================================================
     public class Livro
     {
@@ -281,7 +304,8 @@ namespace PageSort
         public string Descricao { get; set; }
         public string Imagem { get; set; }
         public string Status { get; set; }
-        public int Nota { get; set; } // <-- MODIFICAÇÃO
+        public int Nota { get; set; }
+        public bool isAtivo { get; set; }
     }
 
     public class LivroDAO
@@ -290,10 +314,11 @@ namespace PageSort
 
         public void Inserir(Livro livro)
         {
+            // (Sem alteração)
+            // O banco de dados vai definir 'isAtivo' como 1 (DEFAULT)
             using (MySqlConnection con = new MySqlConnection(_conexao))
             {
                 con.Open();
-                // <-- MODIFICAÇÃO (Adicionado 'Nota')
                 string sql = "INSERT INTO livros (Nome, Pagina, Descricao, Imagem, Status, Nota) VALUES (@Nome, @Pagina, @Descricao, @Imagem, @Status, @Nota)";
                 using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
@@ -302,7 +327,7 @@ namespace PageSort
                     cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
                     cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
                     cmd.Parameters.AddWithValue("@Status", livro.Status);
-                    cmd.Parameters.AddWithValue("@Nota", livro.Nota); // <-- MODIFICAÇÃO
+                    cmd.Parameters.AddWithValue("@Nota", livro.Nota);
                     cmd.ExecuteNonQuery();
                 }
             }
@@ -314,7 +339,10 @@ namespace PageSort
             using (MySqlConnection con = new MySqlConnection(_conexao))
             {
                 con.Open();
-                string sql = "SELECT * FROM livros";
+
+                // <-- MODIFICAÇÃO: Mostra apenas livros ativos -->
+                string sql = "SELECT * FROM livros WHERE isAtivo = 1";
+
                 using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 using (MySqlDataReader reader = cmd.ExecuteReader())
                 {
@@ -328,8 +356,11 @@ namespace PageSort
                             Descricao = reader.IsDBNull(reader.GetOrdinal("Descricao")) ? "" : reader.GetString("Descricao"),
                             Imagem = reader.IsDBNull(reader.GetOrdinal("Imagem")) ? "" : reader.GetString("Imagem"),
                             Status = reader.GetString("Status"),
-                            // <-- MODIFICAÇÃO (Verifica se a nota é NULA)
-                            Nota = reader.IsDBNull(reader.GetOrdinal("Nota")) ? 0 : reader.GetInt32("Nota")
+                            Nota = reader.IsDBNull(reader.GetOrdinal("Nota")) ? 0 : reader.GetInt32("Nota"),
+
+                            // <-- MODIFICAÇÃO: Lê o status 'isAtivo' -->
+                            // (Se o seu BD der erro aqui, pode ser reader.GetInt32("isAtivo") == 1)
+                            isAtivo = reader.GetBoolean("isAtivo")
                         };
                         lista.Add(l);
                     }
@@ -338,13 +369,14 @@ namespace PageSort
             return lista;
         }
 
-        public void Excluir(int id)
+        // <-- MODIFICAÇÃO: 'Excluir' agora é 'MarcarComoExcluido' -->
+        public void MarcarComoExcluido(int id)
         {
-            // (Sem alteração)
             using (MySqlConnection con = new MySqlConnection(_conexao))
             {
                 con.Open();
-                string sql = "DELETE FROM livros WHERE Id = @Id";
+                // <-- MODIFICAÇÃO: Não usamos DELETE, usamos UPDATE -->
+                string sql = "UPDATE livros SET isAtivo = 0 WHERE Id = @Id";
                 using (MySqlCommand cmd = new MySqlCommand(sql, con))
                 {
                     cmd.Parameters.AddWithValue("@Id", id);
@@ -353,12 +385,62 @@ namespace PageSort
             }
         }
 
-        public void Atualizar(Livro livro)
+        // <-- NOVO MÉTODO: Para sua futura tela de Lixeira -->
+        public void Restaurar(int id)
         {
             using (MySqlConnection con = new MySqlConnection(_conexao))
             {
                 con.Open();
-                // <-- MODIFICAÇÃO (Adicionado 'Nota = @Nota')
+                string sql = "UPDATE livros SET isAtivo = 1 WHERE Id = @Id";
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                {
+                    cmd.Parameters.AddWithValue("@Id", id);
+                    cmd.ExecuteNonQuery();
+                }
+            }
+        }
+
+        // <-- NOVO MÉTODO: Para sua futura tela de Lixeira -->
+        public List<Livro> ListarExcluidos()
+        {
+            List<Livro> lista = new List<Livro>();
+            using (MySqlConnection con = new MySqlConnection(_conexao))
+            {
+                con.Open();
+                string sql = "SELECT * FROM livros WHERE isAtivo = 0";
+
+                // (O resto do código é igual ao ListarTodos...)
+                using (MySqlCommand cmd = new MySqlCommand(sql, con))
+                using (MySqlDataReader reader = cmd.ExecuteReader())
+                {
+                    while (reader.Read())
+                    {
+                        Livro l = new Livro()
+                        {
+                            Id = reader.GetInt32("Id"),
+                            Nome = reader.GetString("Nome"),
+                            Pagina = reader.GetInt32("Pagina"),
+                            Descricao = reader.IsDBNull(reader.GetOrdinal("Descricao")) ? "" : reader.GetString("Descricao"),
+                            Imagem = reader.IsDBNull(reader.GetOrdinal("Imagem")) ? "" : reader.GetString("Imagem"),
+                            Status = reader.GetString("Status"),
+                            Nota = reader.IsDBNull(reader.GetOrdinal("Nota")) ? 0 : reader.GetInt32("Nota"),
+                            isAtivo = reader.GetBoolean("isAtivo")
+                        };
+                        lista.Add(l);
+                    }
+                }
+            }
+            return lista;
+        }
+
+
+        public void Atualizar(Livro livro)
+        {
+            // (Sem alteração)
+            // A atualização de 'isAtivo' é feita por métodos separados
+            using (MySqlConnection con = new MySqlConnection(_conexao))
+            {
+                con.Open();
                 string sql = "UPDATE livros SET Nome = @Nome, Pagina = @Pagina, " +
                              "Descricao = @Descricao, Imagem = @Imagem, Status = @Status, " +
                              "Nota = @Nota " +
@@ -371,7 +453,7 @@ namespace PageSort
                     cmd.Parameters.AddWithValue("@Descricao", livro.Descricao);
                     cmd.Parameters.AddWithValue("@Imagem", livro.Imagem);
                     cmd.Parameters.AddWithValue("@Status", livro.Status);
-                    cmd.Parameters.AddWithValue("@Nota", livro.Nota); // <-- MODIFICAÇÃO
+                    cmd.Parameters.AddWithValue("@Nota", livro.Nota);
                     cmd.Parameters.AddWithValue("@Id", livro.Id);
                     cmd.ExecuteNonQuery();
                 }

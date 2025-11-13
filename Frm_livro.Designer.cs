@@ -43,7 +43,9 @@
             label1 = new Label();
             label2 = new Label();
             label3 = new Label();
+            panel1 = new Panel();
             ((System.ComponentModel.ISupportInitialize)pictureBox1).BeginInit();
+            panel1.SuspendLayout();
             SuspendLayout();
             // 
             // button1
@@ -71,7 +73,7 @@
             // lbl_pagina
             // 
             lbl_pagina.BackColor = Color.Transparent;
-            lbl_pagina.Location = new Point(514, 52);
+            lbl_pagina.Location = new Point(126, 3);
             lbl_pagina.Name = "lbl_pagina";
             lbl_pagina.Size = new Size(38, 50);
             lbl_pagina.TabIndex = 2;
@@ -81,7 +83,7 @@
             // lbl_descricao
             // 
             lbl_descricao.BackColor = Color.Transparent;
-            lbl_descricao.Location = new Point(514, 280);
+            lbl_descricao.Location = new Point(126, 235);
             lbl_descricao.Name = "lbl_descricao";
             lbl_descricao.Size = new Size(100, 50);
             lbl_descricao.TabIndex = 3;
@@ -91,7 +93,7 @@
             // lbl_nota
             // 
             lbl_nota.BackColor = Color.Transparent;
-            lbl_nota.Location = new Point(514, 132);
+            lbl_nota.Location = new Point(126, 80);
             lbl_nota.Name = "lbl_nota";
             lbl_nota.Size = new Size(100, 50);
             lbl_nota.TabIndex = 4;
@@ -101,7 +103,7 @@
             // lbl_status
             // 
             lbl_status.BackColor = Color.Transparent;
-            lbl_status.Location = new Point(514, 206);
+            lbl_status.Location = new Point(126, 157);
             lbl_status.Name = "lbl_status";
             lbl_status.Size = new Size(100, 50);
             lbl_status.TabIndex = 5;
@@ -123,7 +125,7 @@
             bnt_edictar.BackColor = Color.Transparent;
             bnt_edictar.BackgroundImage = (Image)resources.GetObject("bnt_edictar.BackgroundImage");
             bnt_edictar.BackgroundImageLayout = ImageLayout.Zoom;
-            bnt_edictar.Location = new Point(651, 52);
+            bnt_edictar.Location = new Point(246, 1);
             bnt_edictar.Name = "bnt_edictar";
             bnt_edictar.Size = new Size(60, 55);
             bnt_edictar.TabIndex = 7;
@@ -135,7 +137,7 @@
             bnt_excluir.BackColor = Color.Transparent;
             bnt_excluir.BackgroundImage = (Image)resources.GetObject("bnt_excluir.BackgroundImage");
             bnt_excluir.BackgroundImageLayout = ImageLayout.Zoom;
-            bnt_excluir.Location = new Point(651, 109);
+            bnt_excluir.Location = new Point(246, 58);
             bnt_excluir.Name = "bnt_excluir";
             bnt_excluir.Size = new Size(60, 55);
             bnt_excluir.TabIndex = 8;
@@ -153,7 +155,8 @@
             // 
             // lbl_pag
             // 
-            lbl_pag.Location = new Point(408, 52);
+            lbl_pag.BackColor = SystemColors.MenuBar;
+            lbl_pag.Location = new Point(3, 0);
             lbl_pag.Name = "lbl_pag";
             lbl_pag.Size = new Size(100, 50);
             lbl_pag.TabIndex = 10;
@@ -162,7 +165,8 @@
             // 
             // label1
             // 
-            label1.Location = new Point(408, 280);
+            label1.BackColor = SystemColors.MenuBar;
+            label1.Location = new Point(0, 231);
             label1.Name = "label1";
             label1.Size = new Size(100, 50);
             label1.TabIndex = 11;
@@ -171,7 +175,8 @@
             // 
             // label2
             // 
-            label2.Location = new Point(408, 132);
+            label2.BackColor = SystemColors.MenuBar;
+            label2.Location = new Point(3, 80);
             label2.Name = "label2";
             label2.Size = new Size(100, 50);
             label2.TabIndex = 12;
@@ -180,12 +185,31 @@
             // 
             // label3
             // 
-            label3.Location = new Point(408, 206);
+            label3.BackColor = SystemColors.MenuBar;
+            label3.Location = new Point(0, 157);
             label3.Name = "label3";
             label3.Size = new Size(100, 50);
             label3.TabIndex = 13;
             label3.Text = "Status:";
             label3.TextAlign = ContentAlignment.MiddleCenter;
+            // 
+            // panel1
+            // 
+            panel1.BackColor = SystemColors.ButtonHighlight;
+            panel1.Controls.Add(lbl_pag);
+            panel1.Controls.Add(label3);
+            panel1.Controls.Add(label1);
+            panel1.Controls.Add(label2);
+            panel1.Controls.Add(lbl_pagina);
+            panel1.Controls.Add(lbl_nota);
+            panel1.Controls.Add(lbl_status);
+            panel1.Controls.Add(bnt_excluir);
+            panel1.Controls.Add(lbl_descricao);
+            panel1.Controls.Add(bnt_edictar);
+            panel1.Location = new Point(408, 53);
+            panel1.Name = "panel1";
+            panel1.Size = new Size(306, 285);
+            panel1.TabIndex = 14;
             // 
             // Frm_livro
             // 
@@ -194,24 +218,16 @@
             BackgroundImage = (Image)resources.GetObject("$this.BackgroundImage");
             BackgroundImageLayout = ImageLayout.Stretch;
             ClientSize = new Size(781, 475);
-            Controls.Add(label3);
-            Controls.Add(label2);
-            Controls.Add(label1);
-            Controls.Add(lbl_pag);
+            Controls.Add(panel1);
             Controls.Add(lbl_exnome);
-            Controls.Add(bnt_excluir);
-            Controls.Add(bnt_edictar);
             Controls.Add(pictureBox1);
-            Controls.Add(lbl_status);
-            Controls.Add(lbl_nota);
-            Controls.Add(lbl_descricao);
-            Controls.Add(lbl_pagina);
             Controls.Add(lbl_nome);
             Controls.Add(button1);
             DoubleBuffered = true;
             Name = "Frm_livro";
             Text = "Frm_livro";
             ((System.ComponentModel.ISupportInitialize)pictureBox1).EndInit();
+            panel1.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -231,5 +247,6 @@
         private Label label1;
         private Label label2;
         private Label label3;
+        private Panel panel1;
     }
 }
